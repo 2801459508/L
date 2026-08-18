@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>L制</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #1f1116;
+            background-image: radial-gradient(circle at 30% 30%, #3a1f26, #160c10);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Quicksand', system-ui, -apple-system, sans-serif;
+            padding: 16px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 主卡片 */
+        .card {
+            max-width: 460px;
+            width: 100%;
+            background: rgba(255, 240, 245, 0.92);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 56px 16px 56px 16px;
+            padding: 32px 24px 36px;
+            box-shadow: 0 24px 48px rgba(0,0,0,0.8), 0 0 0 2px #ffb0bd inset, 0 0 0 5px #3d1f27 inset;
+            text-align: center;
+            border: 1px solid rgba(255, 200, 210, 0.3);
+            position: relative;
+            z-index: 10;
+            transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .card.hidden {
+            opacity: 0;
+            transform: scale(0.7) rotate(-8deg);
+            pointer-events: none;
+        }
+
+        .card::before {
+            content: "💔";
+            position: absolute;
+            top: -14px;
+            left: 16px;
+            font-size: 34px;
+            opacity: 0.2;
+            transform: rotate(-18deg);
+        }
+        .card::after {
+            content: "❤️‍🔥";
+            position: absolute;
+            bottom: -12px;
+            right: 14px;
+            font-size: 42px;
+            opacity: 0.2;
+            transform: rotate(12deg);
+        }
+
+        .question-box { margin-bottom: 16px; }
+        .main-question {
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: #3a1b22;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 0 #ffa5b0, 4px 4px 0 rgba(80, 30, 40, 0.2);
+            font-family: 'Segoe UI', 'ZCOOL KuaiLe', cursive;
+            line-height: 1.3;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .main-question span {
+            background: linear-gradient(145deg, #b34b5a, #7e2e3a);
+            color: #fff0f0;
+            padding: 0 18px;
+            border-radius: 60px;
+            font-size: 2.4rem;
+            box-shadow: 0 4px 0 #3d1a1f;
+            transform: rotate(-1deg);
+            display: inline-block;
+        }
+        .sub-mood {
+            font-size: 1.1rem;
+            color: #5e3440;
+            background: rgba(255, 200, 210, 0.4);
+            padding: 6px 22px;
+            border-radius: 40px;
+            display: inline-block;
+            margin-top: 8px;
+            font-weight: 600;
+            backdrop-filter: blur(4px);
+            border: 1px solid #ffb0bd;
+            letter-spacing: 1px;
+        }
+        .yandere-whisper {
+            min-height: 80px;
+            margin: 18px 0 22px;
+            padding: 14px 16px;
+            background: rgba(40, 20, 25, 0.06);
+            border-radius: 60px 16px 60px 16px;
+            border-left: 4px solid #b34b5a;
+            border-right: 4px solid #b34b5a;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #2f161d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 0 1px rgba(200, 80, 100, 0.2);
+            backdrop-filter: blur(2px);
+            font-family: 'Segoe UI', 'Quicksand', sans-serif;
+        }
+        .yandere-whisper .emoji-big { font-size: 1.8rem; line-height: 1; }
+
+        .button-group {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 24px;
+            margin: 24px 0 18px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            border: none;
+            padding: 16px 32px;
+            border-radius: 120px;
+            font-size: 1.6rem;
+            font-weight: 700;
+            font-family: 'Segoe UI', 'ZCOOL KuaiLe', cursive;
+            letter-spacing: 3px;
+            cursor: pointer;
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.3);
+            transition: all 0.08s linear;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            flex: 0 1 auto;
+            min-width: 130px;
+            justify-content: center;
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            transform: translateY(0);
+            position: relative;
+        }
+        .btn:active { transform: translateY(5px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.3); }
+        .btn-yes {
+            background: linear-gradient(145deg, #f28b9c, #d45a6e);
+            color: #fff5f5;
+            text-shadow: 0 2px 4px #5a1e2a;
+            border-color: #ffb0bb;
+        }
+        .btn-yes:hover {
+            background: linear-gradient(145deg, #ff9aab, #e06a7e);
+            box-shadow: 0 8px 0 #4a1a24;
+            transform: scale(1.02) translateY(-2px);
+        }
+        .btn-no {
+            background: #2e1e22;
+            color: #dbb6be;
+            border-color: #5f3b42;
+            box-shadow: 0 6px 0 #110a0c;
+        }
+        .btn-no:hover {
+            background: #3f282e;
+            color: #ffd6de;
+            box-shadow: 0 8px 0 #1d1114;
+            transform: scale(1.02) translateY(-2px);
+        }
+
+        .counter-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 18px;
+            padding: 8px 8px 0;
+            border-top: 2px dashed #c98793;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .love-counter {
+            font-size: 1rem;
+            background: rgba(60, 30, 38, 0.1);
+            padding: 6px 18px;
+            border-radius: 40px;
+            color: #492e34;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .love-counter span {
+            background: #b34b5a;
+            color: white;
+            padding: 0 12px;
+            border-radius: 30px;
+            font-size: 1.2rem;
+            min-width: 30px;
+            display: inline-block;
+        }
+        .reset-btn {
+            background: rgba(40, 20, 25, 0.15);
+            border: 1px solid #b16d7a;
+            color: #4b2a31;
+            padding: 6px 20px;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            backdrop-filter: blur(2px);
+            transition: 0.2s;
+            font-family: 'Segoe UI', 'Quicksand', sans-serif;
+        }
+        .reset-btn:hover {
+            background: rgba(80, 40, 50, 0.3);
+            color: #1f0f13;
+            border-color: #8f4e5b;
+        }
+
+        /* ---- 满屏 "裴宝宝我爱你" + 爱心雨 ---- */
+        .full-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, #2a151e, #0d080a);
+            z-index: 99999;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            pointer-events: auto;
+        }
+        .full-screen.active {
+            display: flex;
+        }
+
+        /* 满屏文字容器 —— 用网格铺满 "裴宝宝我爱你" */
+        .full-text-grid {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            grid-template-rows: repeat(auto-fill, minmax(60px, 1fr));
+            gap: 0px;
+            z-index: 8;
+            pointer-events: none;
+            padding: 10px;
+        }
+        .full-text-item {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #ff4d6a;
+            text-shadow: 0 0 20px #ff2a4a, 0 0 60px #ff0040;
+            font-family: 'Segoe UI', 'ZCOOL KuaiLe', cursive;
+            animation: textGlow 2s infinite alternate;
+            opacity: 0.85;
+            white-space: nowrap;
+            transform: rotate(var(--rot, 0deg));
+        }
+        @keyframes textGlow {
+            0% { text-shadow: 0 0 10px #ff2a4a, 0 0 30px #ff0040; opacity: 0.7; transform: scale(0.95); }
+            100% { text-shadow: 0 0 40px #ff6a85, 0 0 80px #ff2a4a; opacity: 1; transform: scale(1.05); }
+        }
+
+        /* 中间大标题 */
+        .full-message {
+            position: relative;
+            z-index: 20;
+            color: #ffb0bd;
+            font-size: 3.6rem;
+            font-weight: 900;
+            font-family: 'Segoe UI', 'ZCOOL KuaiLe', cursive;
+            text-shadow: 0 0 60px #ff4d6a, 0 0 120px #ff2a4a;
+            letter-spacing: 10px;
+            animation: pulseBig 1.8s infinite alternate;
+            pointer-events: none;
+            text-align: center;
+            padding: 0 20px;
+            background: rgba(0,0,0,0.3);
+            backdrop-filter: blur(4px);
+            border-radius: 30px;
+            padding: 20px 40px;
+        }
+        @keyframes pulseBig {
+            0% { opacity: 0.7; transform: scale(0.96); text-shadow: 0 0 30px #ff4d6a, 0 0 80px #ff2a4a; }
+            100% { opacity: 1; transform: scale(1.04); text-shadow: 0 0 80px #ff6a85, 0 0 150px #ff2a4a; }
+        }
+
+        .back-btn {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 30;
+            background: rgba(255, 200, 210, 0.2);
+            backdrop-filter: blur(10px);
+            border: 2px solid #ff8a9e;
+            color: #ffb0bd;
+            padding: 12px 32px;
+            border-radius: 60px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            font-family: 'Segoe UI', 'Quicksand', sans-serif;
+            cursor: pointer;
+            box-shadow: 0 0 30px rgba(255, 50, 80, 0.3);
+            transition: 0.3s;
+            letter-spacing: 2px;
+        }
+        .back-btn:hover {
+            background: rgba(255, 100, 130, 0.3);
+            border-color: #ff5a7a;
+            box-shadow: 0 0 60px #ff3b5c;
+            transform: translateX(-50%) scale(1.05);
+        }
+
+        /* 爱心雨 */
+        .rain-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 6;
+            overflow: hidden;
+        }
+        .rain-heart {
+            position: absolute;
+            font-size: 2.6rem;
+            color: #ff4d6a;
+            text-shadow: 0 0 30px #ff6a85, 0 0 80px #ff2a4a;
+            animation: rainFall linear forwards;
+            opacity: 0.9;
+        }
+        @keyframes rainFall {
+            0% { transform: translateY(-10vh) rotate(0deg) scale(0.4); opacity: 0.9; }
+            100% { transform: translateY(110vh) rotate(720deg) scale(1.4); opacity: 0.1; }
+        }
+
+        /* 适配 */
+        @media (max-width: 600px) {
+            .full-text-grid { grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); grid-template-rows: repeat(auto-fill, minmax(45px, 1fr)); }
+            .full-text-item { font-size: 0.9rem; }
+            .full-message { font-size: 2.2rem; padding: 16px 24px; letter-spacing: 4px; }
+            .rain-heart { font-size: 1.8rem; }
+            .btn { padding: 14px 18px; font-size: 1.3rem; min-width: 100px; }
+            .card { padding: 24px 14px 28px; }
+            .main-question { font-size: 2.2rem; }
+            .main-question span { font-size: 1.8rem; }
+            .yandere-whisper { font-size: 1rem; }
+        }
+        @media (max-width: 400px) {
+            .full-text-grid { grid-template-columns: repeat(auto-fill, minmax(45px, 1fr)); grid-template-rows: repeat(auto-fill, minmax(35px, 1fr)); }
+            .full-text-item { font-size: 0.7rem; }
+            .full-message { font-size: 1.6rem; padding: 12px 16px; letter-spacing: 2px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 主卡片 -->
+    <div class="card" id="mainCard">
+        <div class="question-box">
+            <div class="main-question">
+                <span>❤️</span> 你爱不爱我 <span>❤️</span>
+            </div>
+            <div class="sub-mood" id="subMood">💘 说爱我 .. 不然 .. 💘</div>
+        </div>
+        <div class="yandere-whisper" id="yandereMessage">
+            <span class="emoji-big">🔪</span> 我会一直等你的答案哦 ... <span class="emoji-big">🩸</span>
+        </div>
+
+        <div class="button-group">
+            <button class="btn btn-yes" id="btnYes">💕 爱</button>
+            <button class="btn btn-no" id="btnNo">💔 不爱</button>
+        </div>
+
+        <div class="counter-area">
+            <div class="love-counter">💗 你说了 <span id="loveCount">0</span> 次爱我</div>
+            <button class="reset-btn" id="resetBtn">↻ 重置</button>
+        </div>
+    </div>
+
+    <!-- ===== 满屏特效 ===== -->
+    <div class="full-screen" id="fullScreen">
+        <!-- 满屏 "裴宝宝我爱你" 网格 -->
+        <div class="full-text-grid" id="fullTextGrid"></div>
+        <!-- 中间大标题 -->
+        <div class="full-message">❤️ 裴宝宝我爱你 ❤️</div>
+        <!-- 爱心雨 -->
+        <div class="rain-container" id="rainContainer"></div>
+        <!-- 返回按钮 -->
+        <button class="back-btn" id="backBtn">↺ 回到开始</button>
+    </div>
+
+    <script>
+        (function() {
+            "use strict";
+
+            const card = document.getElementById('mainCard');
+            const btnYes = document.getElementById('btnYes');
+            const btnNo = document.getElementById('btnNo');
+            const resetBtn = document.getElementById('resetBtn');
+            const loveCountSpan = document.getElementById('loveCount');
+            const fullScreen = document.getElementById('fullScreen');
+            const fullTextGrid = document.getElementById('fullTextGrid');
+            const rainContainer = document.getElementById('rainContainer');
+            const backBtn = document.getElementById('backBtn');
+
+            let loveCount = 0;
+            let rainInterval = null;
+            let fullScreenActive = false;
+
+            // ----- 生成满屏 "裴宝宝我爱你" -----
+            function buildFullTextGrid() {
+                fullTextGrid.innerHTML = '';
+                // 计算网格数量
+                const cols = Math.floor(window.innerWidth / 70);
+                const rows = Math.floor(window.innerHeight / 55);
+                const total = cols * rows;
+                const phrases = ['裴宝宝我爱你', '❤️裴宝宝❤️', '裴宝❤️', '我爱你裴宝', '裴宝宝', '❤️裴宝❤️'];
+                for (let i = 0; i < total; i++) {
+                    const item = document.createElement('div');
+                    item.className = 'full-text-item';
+                    // 随机选择短语
+                    const p = phrases[Math.floor(Math.random() * phrases.length)];
+                    item.textContent = p;
+                    // 随机旋转
+                    const rot = (Math.random() - 0.5) * 20;
+                    item.style.setProperty('--rot', rot + 'deg');
+                    // 随机颜色微调
+                    const hue = 340 + Math.random() * 20;
+                    item.style.color = `hsl(${hue}, 90%, 65%)`;
+                    item.style.textShadow = `0 0 20px hsl(${hue}, 90%, 60%), 0 0 60px hsl(${hue}, 90%, 50%)`;
+                    // 随机动画延迟
+                    item.style.animationDelay = (Math.random() * 2) + 's';
+                    fullTextGrid.appendChild(item);
+                }
+            }
+
+            // ----- 爱心雨 -----
+            function startRain() {
+                if (rainInterval) return;
+                rainInterval = setInterval(() => {
+                    const heart = document.createElement('div');
+                    heart.className = 'rain-heart';
+                    const symbols = ['❤️', '💕', '💗', '💖', '♥️', '💘', '❤️‍🔥'];
+                    heart.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                    heart.style.left = Math.random() * 100 + '%';
+                    const size = 1.6 + Math.random() * 2.8;
+                    heart.style.fontSize = size + 'rem';
+                    const duration = 3 + Math.random() * 5;
+                    heart.style.animationDuration = duration + 's';
+                    heart.style.animationDelay = (Math.random() * 1.5) + 's';
+                    heart.style.opacity = 0.6 + Math.random() * 0.4;
+                    rainContainer.appendChild(heart);
+                    setTimeout(() => {
+                        if (heart.parentNode) heart.remove();
+                    }, (duration + 2) * 1000);
+                }, 60);
+            }
+
+            function stopRain() {
+                if (rainInterval) {
+                    clearInterval(rainInterval);
+                    rainInterval = null;
+                }
+            }
+
+            // ----- 显示满屏特效 (两个按钮都触发) -----
+            function showFullScreen() {
+                if (fullScreenActive) return;
+                fullScreenActive = true;
+                // 隐藏主卡片
+                card.classList.add('hidden');
+                // 构建网格
+                buildFullTextGrid();
+                // 启动爱心雨
+                startRain();
+                // 显示满屏
+                fullScreen.classList.add('active');
+                // 增加计数
+                loveCount++;
+                loveCountSpan.textContent = loveCount;
+                // 窗口变化时重新构建
+                window.addEventListener('resize', buildFullTextGrid);
+            }
+
+            // ----- 隐藏满屏特效，回到主屏 -----
+            function hideFullScreen() {
+                fullScreenActive = false;
+                fullScreen.classList.remove('active');
+                card.classList.remove('hidden');
+                stopRain();
+                rainContainer.innerHTML = '';
+                window.removeEventListener('resize', buildFullTextGrid);
+            }
+
+            // ----- 重置 -----
+            function resetAll() {
+                hideFullScreen();
+                loveCount = 0;
+                loveCountSpan.textContent = '0';
+                // 恢复主卡片状态
+                card.classList.remove('hidden');
+                document.getElementById('subMood').textContent = '💘 说爱我 .. 不然 .. 💘';
+                document.getElementById('yandereMessage').innerHTML = '<span class="emoji-big">🔪</span> 我会一直等你的答案哦 ... <span class="emoji-big">🩸</span>';
+            }
+
+            // ----- 两个按钮都触发成功 -----
+            btnYes.addEventListener('click', function() {
+                showFullScreen();
+            });
+
+            btnNo.addEventListener('click', function() {
+                showFullScreen();
+            });
+
+            // 返回
+            backBtn.addEventListener('click', function() {
+                hideFullScreen();
+            });
+
+            // 重置
+            resetBtn.addEventListener('click', resetAll);
+
+            // 窗口变化时重建网格 (如果激活)
+            window.addEventListener('resize', function() {
+                if (fullScreenActive) {
+                    buildFullTextGrid();
+                }
+            });
+
+            // 初始化一些装饰
+            console.log('💕 裴宝宝我爱你 💕');
+        })();
+    </script>
+</body>
+</html>
